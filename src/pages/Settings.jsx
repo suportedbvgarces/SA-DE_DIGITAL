@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { UserPlus, Users, LogOut, KeyRound, Trash2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { UserPlus, Users, LogOut, KeyRound, Trash2, DatabaseBackup, Download, Upload } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { exportarBackup, importarBackup } from '@/api/base44Client';
 import { toast } from 'sonner';
 import PageHeader from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -27,6 +29,9 @@ export default function Settings() {
   const [form, setForm] = useState({ matricula: '', name: '', role: 'user' });
   const [erro, setErro] = useState('');
 
+  const queryClient = useQueryClient();
+  const arquivoRef = useRef(null);
+
   useEffect(() => { ensureUsers(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAdd = async (e) => {
@@ -48,6 +53,31 @@ export default function Settings() {
     if (!window.confirm(`Remover o usuário ${u.name} (${u.matricula})?\n\nEsta ação não pode ser desfeita.`)) return;
     const msg = await removeUser(u.matricula);
     msg ? toast.error(msg) : toast.success(`Usuário ${u.matricula} removido.`);
+  };
+
+  const handleExport = () => {
+    const backup = exportarBackup();
+    const total = Object.values(backup.dados).reduce((n, l) => n + l.length, 0);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = `backup-saude-digital-${backup.gerado_em.slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success(`Backup gerado com ${total} registro(s).`);
+  };
+
+  const handleImport = async (e) => {
+    const arquivo = e.target.files?.[0];
+    e.target.value = '';
+    if (!arquivo) return;
+    if (!window.confirm('Importar este backup?\n\nOs cadastros atuais deste navegador (pacientes, agendamentos, prontuários, profissionais, unidades e medicamentos) serão substituídos pelos do arquivo.')) return;
+    try {
+      const total = importarBackup(JSON.parse(await arquivo.text()));
+      await queryClient.invalidateQueries();
+      toast.success(`Backup importado: ${total} registro(s).`);
+    } catch (err) {
+      toast.error(err?.message?.includes('JSON') ? 'Arquivo de backup inválido.' : (err?.message || 'Não foi possível importar.'));
+    }
   };
 
   return (
@@ -102,6 +132,17 @@ export default function Settings() {
                 )}
               </div>
             ))}
+          </div>
+        </Section>
+      )}
+
+      {isAdmin && (
+        <Section icon={DatabaseBackup} iconClass="bg-sky-50 text-sky-600" title="Backup dos Dados"
+          subtitle="Os cadastros ficam salvos neste navegador. Gere backups com frequência para não perder dados.">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={handleExport}><Download className="w-4 h-4 mr-2" />Baixar backup</Button>
+            <Button variant="outline" onClick={() => arquivoRef.current?.click()}><Upload className="w-4 h-4 mr-2" />Importar backup</Button>
+            <input ref={arquivoRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
           </div>
         </Section>
       )}

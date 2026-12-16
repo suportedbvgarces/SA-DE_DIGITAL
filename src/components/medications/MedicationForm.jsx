@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
@@ -19,7 +19,7 @@ export default function MedicationForm({ medication, onSubmit, isLoading }) {
       <div className="grid grid-cols-2 gap-4"><div><Label>Qtd. em Estoque</Label><Input type="number" min={0} value={form.quantity_in_stock} onChange={e => update('quantity_in_stock', Number(e.target.value))} /></div><div><Label>Estoque Mínimo</Label><Input type="number" min={0} value={form.minimum_stock} onChange={e => update('minimum_stock', Number(e.target.value))} /></div></div>
       <div><Label>Unidade de Saúde</Label><Select value={form.health_unit_id} onValueChange={v => { const u = units.find(x => x.id === v); update('health_unit_id', v); update('health_unit_name', u?.name || ''); }}><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{units.map(u => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent></Select></div>
       <div className="grid grid-cols-2 gap-4"><div><Label>Data de Validade</Label><Input type="date" value={form.expiry_date} onChange={e => update('expiry_date', e.target.value)} /></div><div><Label>Nº do Lote</Label><Input value={form.batch_number} onChange={e => update('batch_number', e.target.value)} /></div></div>
-      <div><Label>Status</Label><Select value={form.status} onValueChange={v => update('status', v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="disponível">Disponível</SelectItem><SelectItem value="em_falta">Em Falta</SelectItem><SelectItem value="vencido">Vencido</SelectItem><SelectItem value="baixo_estoque">Baixo Estoque</SelectItem></SelectContent></Select></div>
+      <p className="text-xs text-muted-foreground">A situação (disponível, baixo estoque, em falta ou vencido) é calculada automaticamente pela quantidade, estoque mínimo e validade.</p>
       <div className="flex justify-end pt-4"><Button type="submit" disabled={isLoading}>{isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}{medication ? 'Salvar' : 'Cadastrar'}</Button></div>
     </form>
   );
