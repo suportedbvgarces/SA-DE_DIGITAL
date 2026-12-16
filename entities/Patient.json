@@ -1,0 +1,23 @@
+﻿{
+  "name": "Patient",
+  "type": "object",
+  "properties": {
+    "full_name": { "type": "string", "description": "Nome completo do paciente" },
+    "cpf": { "type": "string", "description": "CPF do paciente" },
+    "sus_card": { "type": "string", "description": "NÃºmero do CartÃ£o SUS" },
+    "birth_date": { "type": "string", "format": "date", "description": "Data de nascimento" },
+    "gender": { "type": "string", "enum": ["masculino","feminino","outro"], "description": "Sexo" },
+    "phone": { "type": "string", "description": "Telefone" },
+    "email": { "type": "string", "description": "Email" },
+    "address": { "type": "string", "description": "EndereÃ§o completo" },
+    "neighborhood": { "type": "string", "description": "Bairro" },
+    "blood_type": { "type": "string", "enum": ["A+","A-","B+","B-","AB+","AB-","O+","O-"], "description": "Tipo sanguÃ­neo" },
+    "allergies": { "type": "string", "description": "Alergias conhecidas" },
+    "chronic_conditions": { "type": "string", "description": "CondiÃ§Ãµes crÃ´nicas" },
+    "emergency_contact": { "type": "string", "description": "Contato de emergÃªncia" },
+    "emergency_phone": { "type": "string", "description": "Telefone de emergÃªncia" },
+    "status": { "type": "string", "enum": ["ativo","inativo","falecido"], "default": "ativo", "description": "Status do cadastro" },
+    "photo_url": { "type": "string", "description": "Foto do paciente" }
+  },
+  "required": ["full_name","cpf","birth_date","gender"]
+}

@@ -1,0 +1,17 @@
+﻿{
+  "name": "Professional",
+  "type": "object",
+  "properties": {
+    "full_name": { "type": "string", "description": "Nome completo" },
+    "cpf": { "type": "string", "description": "CPF" },
+    "role": { "type": "string", "enum": ["MÃ©dico(a)","Enfermeiro(a)","Dentista","TÃ©cnico(a) de Enfermagem","Agente ComunitÃ¡rio","FarmacÃªutico(a)","Fisioterapeuta","PsicÃ³logo(a)","Nutricionista","Assistente Social","Recepcionista"], "description": "FunÃ§Ã£o/Cargo" },
+    "specialty": { "type": "string", "description": "Especialidade" },
+    "council_number": { "type": "string", "description": "NÃºmero do conselho (CRM, COREN, etc)" },
+    "phone": { "type": "string", "description": "Telefone" },
+    "email": { "type": "string", "description": "Email" },
+    "health_unit_id": { "type": "string", "description": "ID da unidade de saÃºde vinculada" },
+    "health_unit_name": { "type": "string", "description": "Nome da unidade de saÃºde" },
+    "status": { "type": "string", "enum": ["ativo","inativo","licenÃ§a","fÃ©rias"], "default": "ativo", "description": "Status" }
+  },
+  "required": ["full_name","role"]
+}

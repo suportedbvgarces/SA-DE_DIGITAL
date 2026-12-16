@@ -1,0 +1,16 @@
+﻿{
+  "name": "HealthUnit",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "description": "Nome da unidade de saÃºde" },
+    "type": { "type": "string", "enum": ["UBS","UPA","Hospital","CAPS","Centro de Especialidades","LaboratÃ³rio","FarmÃ¡cia Popular"], "description": "Tipo da unidade" },
+    "cnes": { "type": "string", "description": "CÃ³digo CNES" },
+    "address": { "type": "string", "description": "EndereÃ§o" },
+    "neighborhood": { "type": "string", "description": "Bairro" },
+    "phone": { "type": "string", "description": "Telefone" },
+    "operating_hours": { "type": "string", "description": "HorÃ¡rio de funcionamento" },
+    "services": { "type": "string", "description": "ServiÃ§os oferecidos" },
+    "status": { "type": "string", "enum": ["ativa","inativa","em_reforma"], "default": "ativa", "description": "Status" }
+  },
+  "required": ["name","type"]
+}
