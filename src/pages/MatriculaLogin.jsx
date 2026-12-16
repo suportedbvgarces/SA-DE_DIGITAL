@@ -15,9 +15,14 @@ export default function MatriculaLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const ok = await login(matricula, password);
-    setLoading(false);
-    if (!ok) setError('Matrícula ou senha incorretos.');
+    try {
+      const ok = await login(matricula, password);
+      if (!ok) setError('Matrícula ou senha incorretos.');
+    } catch (err) {
+      setError(err.message || 'Não foi possível entrar.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

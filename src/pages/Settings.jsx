@@ -32,7 +32,7 @@ export default function Settings() {
   const queryClient = useQueryClient();
   const arquivoRef = useRef(null);
 
-  useEffect(() => { ensureUsers(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ensureUsers(); }, [currentUser?.role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -55,8 +55,9 @@ export default function Settings() {
     msg ? toast.error(msg) : toast.success(`Usuário ${u.matricula} removido.`);
   };
 
-  const handleExport = () => {
-    const backup = exportarBackup();
+  const handleExport = async () => {
+    let backup;
+    try { backup = await exportarBackup(); } catch (err) { toast.error(err.message || 'Não foi possível gerar o backup.'); return; }
     const total = Object.values(backup.dados).reduce((n, l) => n + l.length, 0);
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
@@ -70,9 +71,9 @@ export default function Settings() {
     const arquivo = e.target.files?.[0];
     e.target.value = '';
     if (!arquivo) return;
-    if (!window.confirm('Importar este backup?\n\nOs cadastros atuais deste navegador (pacientes, agendamentos, prontuários, profissionais, unidades e medicamentos) serão substituídos pelos do arquivo.')) return;
+    if (!window.confirm('Importar este backup?\n\nOs cadastros atuais do sistema (pacientes, agendamentos, prontuários, profissionais, unidades e medicamentos) serão substituídos pelos do arquivo.')) return;
     try {
-      const total = importarBackup(JSON.parse(await arquivo.text()));
+      const total = await importarBackup(JSON.parse(await arquivo.text()));
       await queryClient.invalidateQueries();
       toast.success(`Backup importado: ${total} registro(s).`);
     } catch (err) {
@@ -138,7 +139,7 @@ export default function Settings() {
 
       {isAdmin && (
         <Section icon={DatabaseBackup} iconClass="bg-sky-50 text-sky-600" title="Backup dos Dados"
-          subtitle="Os cadastros ficam salvos neste navegador. Gere backups com frequência para não perder dados.">
+          subtitle="Os cadastros ficam salvos no servidor (Supabase). O backup gera uma cópia extra em arquivo.">
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={handleExport}><Download className="w-4 h-4 mr-2" />Baixar backup</Button>
             <Button variant="outline" onClick={() => arquivoRef.current?.click()}><Upload className="w-4 h-4 mr-2" />Importar backup</Button>
