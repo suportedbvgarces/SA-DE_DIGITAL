@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/dados';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react';
 const CATEGORIES = ['Analgésico', 'Antibiótico', 'Anti-inflamatório', 'Anti-hipertensivo', 'Antidiabético', 'Antidepressivo', 'Vacina', 'Insulina', 'Anticoagulante', 'Vitamina', 'Outro'];
 export default function MedicationForm({ medication, onSubmit, isLoading }) {
-  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => base44.entities.HealthUnit.list() });
+  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => db.entities.HealthUnit.list() });
   const [form, setForm] = useState({ name: medication?.name || '', generic_name: medication?.generic_name || '', dosage: medication?.dosage || '', category: medication?.category || '', quantity_in_stock: medication?.quantity_in_stock || 0, minimum_stock: medication?.minimum_stock || 0, health_unit_id: medication?.health_unit_id || '', health_unit_name: medication?.health_unit_name || '', expiry_date: medication?.expiry_date || '', batch_number: medication?.batch_number || '', status: medication?.status || 'disponível' });
   const update = (f, v) => setForm(prev => ({ ...prev, [f]: v }));
   return (

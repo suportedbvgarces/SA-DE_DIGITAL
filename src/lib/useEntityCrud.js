@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/dados';
 
 // Chaves de cache usadas também pelos formulários (ex.: AppointmentForm usa 'patients').
 export const QUERY_KEYS = {
@@ -15,7 +15,7 @@ export const QUERY_KEYS = {
 export function useEntityList(entity, sort = '-created_date') {
   return useQuery({
     queryKey: [QUERY_KEYS[entity], sort],
-    queryFn: () => base44.entities[entity].list(sort),
+    queryFn: () => db.entities[entity].list(sort),
   });
 }
 
@@ -35,13 +35,13 @@ export function useEntityCrud(entity, { nome, obrigatorios = {}, preparar = (d) 
   const atualizar = () => queryClient.invalidateQueries({ queryKey: [QUERY_KEYS[entity]] });
 
   const salvar = useMutation({
-    mutationFn: ({ id, dados }) => (id ? base44.entities[entity].update(id, dados) : base44.entities[entity].create(dados)),
+    mutationFn: ({ id, dados }) => (id ? db.entities[entity].update(id, dados) : db.entities[entity].create(dados)),
     onSuccess: (_, { id }) => { atualizar(); toast.success(id ? `${nome} atualizado(a) com sucesso.` : `${nome} cadastrado(a) com sucesso.`); },
     onError: (e) => toast.error(e?.message || 'Não foi possível salvar.'),
   });
 
   const excluir = useMutation({
-    mutationFn: (id) => base44.entities[entity].delete(id),
+    mutationFn: (id) => db.entities[entity].delete(id),
     onSuccess: () => { atualizar(); toast.success(`${nome} excluído(a).`); },
     onError: (e) => toast.error(e?.message || 'Não foi possível excluir.'),
   });

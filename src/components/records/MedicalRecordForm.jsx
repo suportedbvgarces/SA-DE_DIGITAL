@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/dados';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,8 +10,8 @@ import { Loader2 } from 'lucide-react';
 const Section = ({ title, children }) => (<div className="space-y-4"><h3 className="text-sm font-bold text-primary uppercase tracking-wider border-b border-border pb-2">{title}</h3>{children}</div>);
 const Field = ({ label, required, children }) => (<div className="space-y-1.5"><Label className="text-sm">{label}{required && <span className="text-destructive ml-0.5">*</span>}</Label>{children}</div>);
 export default function MedicalRecordForm({ record, onSubmit, isLoading }) {
-  const { data: patients = [] } = useQuery({ queryKey: ['patients'], queryFn: () => base44.entities.Patient.list('-created_date', 500) });
-  const { data: professionals = [] } = useQuery({ queryKey: ['professionals'], queryFn: () => base44.entities.Professional.list() });
+  const { data: patients = [] } = useQuery({ queryKey: ['patients'], queryFn: () => db.entities.Patient.list('-created_date', 500) });
+  const { data: professionals = [] } = useQuery({ queryKey: ['professionals'], queryFn: () => db.entities.Professional.list() });
   const [form, setForm] = useState({
     patient_id: record?.patient_id || '', patient_name: record?.patient_name || '', patient_cpf: record?.patient_cpf || '', patient_birth_date: record?.patient_birth_date || '', patient_gender: record?.patient_gender || '', patient_race: record?.patient_race || '', patient_phone: record?.patient_phone || '', patient_address: record?.patient_address || '', patient_neighborhood: record?.patient_neighborhood || '', patient_sus_card: record?.patient_sus_card || '', patient_reference_unit: record?.patient_reference_unit || '',
     blood_type: record?.blood_type || '', allergies: record?.allergies || '', chronic_conditions: record?.chronic_conditions || '', continuous_medications: record?.continuous_medications || '',

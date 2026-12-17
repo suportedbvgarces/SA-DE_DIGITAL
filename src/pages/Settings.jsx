@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { UserPlus, Users, LogOut, KeyRound, Trash2, DatabaseBackup, Download, Upload } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { exportarBackup, importarBackup } from '@/api/base44Client';
+import { exportarBackup, importarBackup } from '@/api/dados';
 import { toast } from 'sonner';
 import PageHeader from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';

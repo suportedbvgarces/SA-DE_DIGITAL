@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/dados';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2 } from 'lucide-react';
 const ROLES = ['Médico(a)', 'Enfermeiro(a)', 'Dentista', 'Técnico(a) de Enfermagem', 'Agente Comunitário', 'Farmacêutico(a)', 'Fisioterapeuta', 'Psicólogo(a)', 'Nutricionista', 'Assistente Social', 'Recepcionista'];
 export default function ProfessionalForm({ professional, onSubmit, isLoading }) {
-  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => base44.entities.HealthUnit.list() });
+  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => db.entities.HealthUnit.list() });
   const [form, setForm] = useState({ full_name: professional?.full_name || '', cpf: professional?.cpf || '', role: professional?.role || '', specialty: professional?.specialty || '', council_number: professional?.council_number || '', phone: professional?.phone || '', email: professional?.email || '', health_unit_id: professional?.health_unit_id || '', health_unit_name: professional?.health_unit_name || '', status: professional?.status || 'ativo' });
   const update = (f, v) => setForm(prev => ({ ...prev, [f]: v }));
   return (

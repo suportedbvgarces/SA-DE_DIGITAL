@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { rpc, rpcSessao, getToken, setToken, EVENTO_SESSAO_EXPIRADA } from '@/api/supabase';
+import { enviarDadosLocais } from '@/api/dados';
+import { queryClientInstance } from '@/lib/query-client';
 
 // Login por matrícula guardado no Supabase (tabela saude_usuarios, senha com bcrypt).
 // A sessão é um token aleatório que vale 12 horas desde o último uso; fica no sessionStorage
@@ -40,6 +43,13 @@ export function MatriculaAuthProvider({ children }) {
     setToken(r.token);
     guardar(r);
     setLocked(false);
+    // Cadastros que ficaram no navegador na versão anterior vão para o servidor.
+    enviarDadosLocais().then(n => {
+      if (n > 0) {
+        toast.success(`${n} cadastro(s) deste aparelho foram enviados ao servidor.`);
+        queryClientInstance.invalidateQueries();
+      }
+    }).catch(e => toast.error(`Não foi possível enviar os cadastros deste aparelho: ${e.message}`));
     return true;
   };
 

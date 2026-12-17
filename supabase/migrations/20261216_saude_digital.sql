@@ -233,3 +233,27 @@ to anon, authenticated;
 -- Administrador inicial: ADM001 / 1234@ (troca obrigatória no 1º acesso)
 insert into public.saude_usuarios (matricula, nome, papel, senha_hash, trocar_senha)
 values ('ADM001', 'Administrador', 'admin', extensions.crypt('1234@', extensions.gen_salt('bf')), true);
+
+-- Envia ao servidor os cadastros que estavam só no navegador (versão anterior); não apaga nada.
+create function public.saude_mesclar(p_token uuid, p_dados jsonb)
+returns int language plpgsql security definer set search_path = '' as $$
+declare u public.saude_usuarios := public.saude__usuario_da_sessao(p_token); ent text; item jsonb; total int := 0; v_id uuid; n int;
+begin
+  for ent in select k from jsonb_object_keys(p_dados) k
+             where k in ('Patient','Appointment','Professional','HealthUnit','MedicalRecord','Medication')
+               and jsonb_typeof(p_dados -> k) = 'array' loop
+    for item in select * from jsonb_array_elements(p_dados -> ent) loop
+      continue when jsonb_typeof(item) <> 'object';
+      begin v_id := (item ->> 'id')::uuid; exception when others then v_id := null; end;
+      insert into public.saude_registros (id, entidade, dados, created_date, updated_date, criado_por, atualizado_por)
+      values (coalesce(v_id, gen_random_uuid()), ent, item - 'id' - 'created_date' - 'updated_date',
+              coalesce((item ->> 'created_date')::timestamptz, now()), coalesce((item ->> 'updated_date')::timestamptz, now()),
+              u.matricula, u.matricula)
+      on conflict (id) do nothing;
+      get diagnostics n = row_count; total := total + n;
+    end loop;
+  end loop;
+  return total;
+end $$;
+revoke all on function public.saude_mesclar(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.saude_mesclar(uuid, jsonb) to anon, authenticated;

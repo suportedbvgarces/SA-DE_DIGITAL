@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { db } from '@/api/dados';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,9 +10,9 @@ import { Loader2 } from 'lucide-react';
 const TYPES = ['Consulta Médica', 'Consulta Odontológica', 'Exame', 'Vacinação', 'Retorno', 'Urgência', 'Pré-natal', 'Puericultura'];
 const TIMES = ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'];
 export default function AppointmentForm({ appointment, onSubmit, isLoading }) {
-  const { data: patients = [] } = useQuery({ queryKey: ['patients'], queryFn: () => base44.entities.Patient.list() });
-  const { data: professionals = [] } = useQuery({ queryKey: ['professionals'], queryFn: () => base44.entities.Professional.list() });
-  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => base44.entities.HealthUnit.list() });
+  const { data: patients = [] } = useQuery({ queryKey: ['patients'], queryFn: () => db.entities.Patient.list() });
+  const { data: professionals = [] } = useQuery({ queryKey: ['professionals'], queryFn: () => db.entities.Professional.list() });
+  const { data: units = [] } = useQuery({ queryKey: ['units'], queryFn: () => db.entities.HealthUnit.list() });
   const [form, setForm] = useState({ patient_id: appointment?.patient_id || '', patient_name: appointment?.patient_name || '', professional_id: appointment?.professional_id || '', professional_name: appointment?.professional_name || '', health_unit_id: appointment?.health_unit_id || '', health_unit_name: appointment?.health_unit_name || '', date: appointment?.date || '', time: appointment?.time || '', type: appointment?.type || 'Consulta Médica', status: appointment?.status || 'agendado', notes: appointment?.notes || '' });
   const update = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
   return (
