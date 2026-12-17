@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Users, Calendar, FileText, Building2, Stethoscope, Pill, BarChart3, ChevronLeft, ChevronRight, ChevronDown, Heart, Menu, X, Settings, LogOut, KeyRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useMatriculaAuth } from '@/lib/MatriculaAuthContext';
+import { useMatriculaAuth, podeVerProntuarios } from '@/lib/MatriculaAuthContext';
 const navItems = [
   { path: '/', label: 'Painel', icon: LayoutDashboard }, { path: '/patients', label: 'Pacientes', icon: Users }, { path: '/appointments', label: 'Agendamentos', icon: Calendar }, { path: '/medical-records', label: 'Prontuários', icon: FileText }, { path: '/professionals', label: 'Profissionais', icon: Stethoscope }, { path: '/health-units', label: 'Unidades', icon: Building2 }, { path: '/medications', label: 'Medicamentos', icon: Pill }, { path: '/reports', label: 'Relatórios', icon: BarChart3 },
 ];
 export default function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useMatriculaAuth();
+  const { logout, currentUser } = useMatriculaAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(['/settings','/change-password'].includes(location.pathname));
@@ -24,7 +24,7 @@ export default function Sidebar() {
           <button onClick={() => setMobileOpen(false)} className="lg:hidden ml-auto p-1 rounded hover:bg-sidebar-accent"><X className="w-4 h-4" /></button>
         </div>
         <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+          {navItems.filter((i) => i.path !== '/medical-records' || podeVerProntuarios(currentUser)).map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)} className={cn("flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200", isActive ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-lg" : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>

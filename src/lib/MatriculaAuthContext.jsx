@@ -1,130 +1,89 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
+import { supabase, emailDe, chamarFuncao } from '@/lib/supabase';
 
-// ATENÇÃO: os usuários ficam salvos só neste navegador (localStorage), com a senha
-// guardada como hash SHA-256. Serve para testes. Para uso real com vários computadores,
-// o cadastro precisa ir para um servidor (ex.: Supabase Auth).
+// Login real pelo Supabase Auth. A matrícula vira um e-mail interno (nunca é enviado e-mail).
+// Papéis: admin, clinico, recepcao. As permissões de verdade ficam no banco (RLS).
 
-const MatriculaAuthContext = createContext(null);
-const USERS_KEY = 'saude-digital-usuarios';
-const SESSION_KEY = 'saude-digital-sessao';
-export const SENHA_INICIAL = '1234@';
+const AuthContext = createContext(null);
+const OCIOSO_MS = 15 * 60 * 1000; // sai sozinho após 15 minutos sem uso
 
-export async function hashSenha(senha) {
-  const bytes = new TextEncoder().encode(String(senha));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+async function carregarPerfil(userId) {
+  const { data } = await supabase.from('perfis').select('id, matricula, nome, papel, ativo, trocar_senha').eq('id', userId).maybeSingle();
+  if (!data || !data.ativo) return null;
+  return { id: data.id, matricula: data.matricula, name: data.nome, role: data.papel, mustChangePassword: data.trocar_senha };
 }
-
-
-function loadUsers() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(USERS_KEY));
-    if (Array.isArray(saved) && saved.length) return saved;
-  } catch { /* ignora */ }
-  return null;
-}
-
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-const normaliza = (m) => String(m || '').trim().toUpperCase();
 
 export function MatriculaAuthProvider({ children }) {
-  const [users, setUsers] = useState(() => loadUsers() || []);
-  const [currentUser, setCurrentUser] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
-  });
+  const [currentUser, setCurrentUser] = useState(null);
+  const [carregando, setCarregando] = useState(true);
   const [locked, setLocked] = useState(false);
+  const timer = useRef(null);
 
-  // Garante que exista o administrador padrão (ADM001 / 1234@, troca obrigatória no 1º acesso).
-  const getUsers = async () => {
-    let list = loadUsers();
-    if (!list) {
-      list = [{ matricula: 'ADM001', name: 'Administrador', role: 'admin', passwordHash: await hashSenha(SENHA_INICIAL), mustChangePassword: true }];
-      saveUsers(list);
-      setUsers(list);
-    }
-    return list;
-  };
+  useEffect(() => {
+    let vivo = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      const u = data.session ? await carregarPerfil(data.session.user.id) : null;
+      if (vivo) { setCurrentUser(u); setCarregando(false); }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'SIGNED_OUT') setCurrentUser(null);
+    });
+    return () => { vivo = false; sub.subscription.unsubscribe(); };
+  }, []);
 
-  const persist = (list) => { saveUsers(list); setUsers(list); };
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut();
+    setCurrentUser(null);
+  }, []);
 
-  const startSession = (user) => {
-    const session = { matricula: user.matricula, name: user.name, role: user.role, mustChangePassword: !!user.mustChangePassword };
-    setCurrentUser(session);
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  };
+  useEffect(() => {
+    if (!currentUser) return undefined;
+    const reiniciar = () => { clearTimeout(timer.current); timer.current = setTimeout(logout, OCIOSO_MS); };
+    const eventos = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'];
+    eventos.forEach((e) => window.addEventListener(e, reiniciar, { passive: true }));
+    reiniciar();
+    return () => { eventos.forEach((e) => window.removeEventListener(e, reiniciar)); clearTimeout(timer.current); };
+  }, [currentUser, logout]);
 
-  const login = async (matricula, password) => {
-    const list = await getUsers();
-    const user = list.find(u => u.matricula === normaliza(matricula));
-    if (!user || user.passwordHash !== await hashSenha(password)) return false;
-    startSession(user);
+  const login = async (matricula, senha) => {
+    if (!String(matricula).trim() || !senha) return false;
+    const { data, error } = await supabase.auth.signInWithPassword({ email: emailDe(matricula), password: senha });
+    if (error || !data.user) return false;
+    const u = await carregarPerfil(data.user.id);
+    if (!u) { await supabase.auth.signOut(); return false; }
+    setCurrentUser(u);
     setLocked(false);
     return true;
   };
 
-  const logout = () => {
-    setCurrentUser(null);
-    sessionStorage.removeItem(SESSION_KEY);
+  // Confere de novo a senha de quem já está logado (usado pelas telas com cadeado).
+  const verifyPassword = async (senha) => {
+    if (!currentUser || !senha) return false;
+    const { error } = await supabase.auth.signInWithPassword({ email: emailDe(currentUser.matricula), password: senha });
+    return !error;
   };
 
-  const verifyPassword = async (input) => {
-    if (!currentUser) return false;
-    const list = await getUsers();
-    const user = list.find(u => u.matricula === currentUser.matricula);
-    return !!user && user.passwordHash === await hashSenha(input);
-  };
-
-  // Retorna mensagem de erro, ou null se deu certo.
-  const changePassword = async (senhaAtual, novaSenha) => {
-    if (!(await verifyPassword(senhaAtual))) return 'A senha atual está incorreta.';
-    if (String(novaSenha).length < 6) return 'A nova senha precisa ter pelo menos 6 caracteres.';
-    if (novaSenha === SENHA_INICIAL) return 'Escolha uma senha diferente da senha inicial.';
-    if (novaSenha === senhaAtual) return 'A nova senha precisa ser diferente da atual.';
-    const hash = await hashSenha(novaSenha);
-    const list = (await getUsers()).map(u => u.matricula === currentUser.matricula ? { ...u, passwordHash: hash, mustChangePassword: false } : u);
-    persist(list);
-    startSession(list.find(u => u.matricula === currentUser.matricula));
-    return null;
-  };
-
-  const addUser = async ({ matricula, name, role }) => {
-    if (currentUser?.role !== 'admin') return 'Apenas administradores podem cadastrar usuários.';
-    const m = normaliza(matricula);
-    if (!m || !String(name || '').trim()) return 'Preencha matrícula e nome.';
-    const list = await getUsers();
-    if (list.some(u => u.matricula === m)) return `A matrícula ${m} já está cadastrada.`;
-    persist([...list, { matricula: m, name: String(name).trim(), role: role === 'admin' ? 'admin' : 'user', passwordHash: await hashSenha(SENHA_INICIAL), mustChangePassword: true }]);
-    return null;
-  };
-
-  const resetPassword = async (matricula) => {
-    if (currentUser?.role !== 'admin') return 'Apenas administradores podem redefinir senhas.';
-    const hash = await hashSenha(SENHA_INICIAL);
-    persist((await getUsers()).map(u => u.matricula === matricula ? { ...u, passwordHash: hash, mustChangePassword: true } : u));
-    return null;
-  };
-
-  const removeUser = async (matricula) => {
-    if (currentUser?.role !== 'admin') return 'Apenas administradores podem remover usuários.';
-    if (matricula === currentUser.matricula) return 'Você não pode remover o próprio usuário.';
-    const list = await getUsers();
-    const alvo = list.find(u => u.matricula === matricula);
-    if (alvo?.role === 'admin' && list.filter(u => u.role === 'admin').length <= 1) return 'O sistema precisa de pelo menos um administrador.';
-    persist(list.filter(u => u.matricula !== matricula));
+  // Devolve mensagem de erro, ou null se deu certo.
+  const changePassword = async (atual, nova) => {
+    const r = await chamarFuncao({ acao: 'trocar_senha', atual, nova });
+    if (r.erro) return r.erro;
+    // A senha mudou no servidor: entra de novo com a nova.
+    const { error } = await supabase.auth.signInWithPassword({ email: emailDe(currentUser.matricula), password: nova });
+    if (error) { await logout(); return 'Senha alterada. Entre novamente com a nova senha.'; }
+    setCurrentUser(await carregarPerfil(currentUser.id));
     return null;
   };
 
   return (
-    <MatriculaAuthContext.Provider value={{
-      currentUser, users, locked, setLocked,
-      login, logout, verifyPassword, changePassword, addUser, resetPassword, removeUser, ensureUsers: getUsers,
-    }}>
+    <AuthContext.Provider value={{ currentUser, carregando, locked, setLocked, login, logout, verifyPassword, changePassword }}>
       {children}
-    </MatriculaAuthContext.Provider>
+    </AuthContext.Provider>
   );
 }
 
-export const useMatriculaAuth = () => useContext(MatriculaAuthContext);
+export const useMatriculaAuth = () => useContext(AuthContext);
+
+// Atalhos de permissão só para esconder botões. O banco recusa de qualquer jeito.
+export const podeVerProntuarios = (u) => ['admin', 'clinico'].includes(u?.role);
+export const ehAdmin = (u) => u?.role === 'admin';
+export const NOMES_PAPEL = { admin: 'Administrador', clinico: 'Clínico', recepcao: 'Recepção' };

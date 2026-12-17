@@ -1,3 +1,20 @@
-﻿import React from 'react';
-import PageHeader from '@/components/shared/PageHeader';
-export default function Appointments() { return (<div><PageHeader title="Agendamentos" subtitle="Gerencie as consultas" actionLabel="Novo Agendamento" onAction={() => {}} /><div className="bg-card border border-border rounded-xl p-8 text-center text-muted-foreground">Nenhum agendamento encontrado.</div></div>); }
+import React from 'react';
+import { Calendar } from 'lucide-react';
+import CrudPage, { Status, dataBR } from '@/components/shared/CrudPage';
+import AppointmentForm from '@/components/appointments/AppointmentForm';
+
+export default function Appointments() {
+  return (
+    <CrudPage
+      title="Agendamentos" subtitle="Consultas, exames e vacinação" entity="Appointment" queryKey="appointments" icon={Calendar}
+      newLabel="Novo Agendamento" emptyTitle="Nenhum agendamento" emptyText="Agende o primeiro atendimento."
+      order="-date" searchFields={['patient_name', 'professional_name', 'type', 'status', 'health_unit_name']}
+      Form={AppointmentForm} formProp="appointment" rowTitle={(r) => `${r.patient_name} - ${dataBR(r.date)}`}
+      columns={[
+        { label: 'Data', render: (r) => `${dataBR(r.date)} ${r.time || ''}` }, { label: 'Paciente', key: 'patient_name' },
+        { label: 'Profissional', key: 'professional_name' }, { label: 'Tipo', key: 'type' },
+        { label: 'Situação', render: (r) => <Status value={r.status} /> },
+      ]}
+    />
+  );
+}

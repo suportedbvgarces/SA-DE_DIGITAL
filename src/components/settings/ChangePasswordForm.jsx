@@ -35,7 +35,7 @@ export default function ChangePasswordForm({ onDone }) {
       </div>
       <div className="space-y-1.5">
         <label className="text-sm font-medium">Nova senha</label>
-        <Input type={tipo} value={nova} onChange={e => setNova(e.target.value)} autoComplete="new-password" placeholder="Mínimo de 6 caracteres" required />
+        <Input type={tipo} value={nova} onChange={e => setNova(e.target.value)} autoComplete="new-password" placeholder="Mínimo de 10, com letras e números" required />
       </div>
       <div className="space-y-1.5">
         <label className="text-sm font-medium">Confirmar nova senha</label>
