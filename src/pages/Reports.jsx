@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { base44 } from '@/api/base44Client';
 import PageHeader from '@/components/shared/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,18 @@ const contar = (lista, campo) => {
   lista.forEach((r) => { const k = r[campo] || 'Não informado'; m[k] = (m[k] || 0) + 1; });
   return Object.entries(m).map(([nome, total]) => ({ nome: String(nome).replace(/_/g, ' '), total })).sort((a, b) => b.total - a.total);
 };
+
+// Cores com significado: verde = ok/concluído, azul = normal/agendado,
+// amarelo = atenção (quase abaixo do estoque, aguardando),
+// vermelho = problema (abaixo do estoque/em falta, vencido, cancelado).
+const CORES = {
+  disponivel: '#16a34a', concluido: '#16a34a', ativo: '#16a34a',
+  agendado: '#2563eb', confirmado: '#2563eb',
+  baixo estoque: '#eab308', aguardando: '#eab308', pendente: '#eab308',
+  em falta: '#dc2626', vencido: '#dc2626', cancelado: '#dc2626', faltou: '#dc2626',
+};
+const PALETA = ['#2563eb', '#16a34a', '#eab308', '#dc2626', '#9333ea', '#0891b2', '#ea580c', '#db2777'];
+const corDaBarra = (nome, i) => CORES[String(nome).toLowerCase()] || PALETA[i % PALETA.length];
 
 function Grafico({ titulo, dados }) {
   return (
@@ -24,7 +36,9 @@ function Grafico({ titulo, dados }) {
                 <XAxis dataKey="nome" tick={{ fontSize: 11 }} interval={0} angle={-20} textAnchor="end" height={60} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+                  {dados.map((d, i) => <Cell key={d.nome} fill={corDaBarra(d.nome, i)} />)}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
