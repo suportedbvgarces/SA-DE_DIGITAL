@@ -17,8 +17,8 @@ const contar = (lista, campo) => {
 const CORES = {
   disponivel: '#16a34a', concluido: '#16a34a', ativo: '#16a34a',
   agendado: '#2563eb', confirmado: '#2563eb',
-  baixo estoque: '#eab308', aguardando: '#eab308', pendente: '#eab308',
-  em falta: '#dc2626', vencido: '#dc2626', cancelado: '#dc2626', faltou: '#dc2626',
+  'baixo estoque': '#eab308', aguardando: '#eab308', pendente: '#eab308',
+  'em falta': '#dc2626', vencido: '#dc2626', cancelado: '#dc2626', faltou: '#dc2626',
 };
 const PALETA = ['#2563eb', '#16a34a', '#eab308', '#dc2626', '#9333ea', '#0891b2', '#ea580c', '#db2777'];
 const corDaBarra = (nome, i) => CORES[String(nome).toLowerCase()] || PALETA[i % PALETA.length];
