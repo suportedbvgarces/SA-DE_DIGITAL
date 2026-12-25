@@ -1,4 +1,4 @@
-# Saúde Digital
+# Connected City
 
 Sistema de gestão de saúde (pacientes, agenda, prontuários, medicamentos, profissionais, unidades) com login por matrícula,
 papéis de acesso e banco protegido (Supabase + RLS).
