@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pill } from 'lucide-react';
+import PasswordGate from '@/components/shared/PasswordGate';
 import CrudPage, { Status, dataBR } from '@/components/shared/CrudPage';
 import MedicationForm from '@/components/medications/MedicationForm';
 import { useMatriculaAuth, podeVerProntuarios } from '@/lib/MatriculaAuthContext';
@@ -8,6 +9,7 @@ export default function Medications() {
   const { currentUser } = useMatriculaAuth();
   const pode = podeVerProntuarios(currentUser);
   return (
+    <PasswordGate title="Medicamentos">
     <CrudPage
       title="Medicamentos" subtitle="Estoque por unidade" entity="Medication" queryKey="medications" icon={Pill}
       newLabel="Novo Medicamento" emptyTitle="Nenhum medicamento" emptyText="Cadastre o primeiro item do estoque."
@@ -20,5 +22,6 @@ export default function Medications() {
         { label: 'Situação', render: (r) => <Status value={r.status} /> },
       ]}
     />
+    </PasswordGate>
   );
 }

@@ -1,10 +1,12 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
+import PasswordGate from '@/components/shared/PasswordGate';
 import CrudPage, { Status, dataBR } from '@/components/shared/CrudPage';
 import AppointmentForm from '@/components/appointments/AppointmentForm';
 
 export default function Appointments() {
   return (
+    <PasswordGate title="Agendamentos" timeoutMin={10}>
     <CrudPage
       title="Agendamentos" subtitle="Consultas, exames e vacinação" entity="Appointment" queryKey="appointments" icon={Calendar}
       newLabel="Novo Agendamento" emptyTitle="Nenhum agendamento" emptyText="Agende o primeiro atendimento."
@@ -16,5 +18,6 @@ export default function Appointments() {
         { label: 'Situação', render: (r) => <Status value={r.status} /> },
       ]}
     />
+    </PasswordGate>
   );
 }
