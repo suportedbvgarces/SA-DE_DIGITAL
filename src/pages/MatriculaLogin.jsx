@@ -26,7 +26,7 @@ export default function MatriculaLogin() {
         <div className="flex flex-col items-center mb-6 gap-2">
           <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shadow-lg"><Heart className="w-7 h-7 text-primary-foreground" /></div>
           <h1 className="text-2xl font-bold">Connected City</h1>
-          <p className="text-sm text-muted-foreground">Sistema de Saúde Digital</p>
+          <p className="text-sm text-muted-foreground">Gestão municipal conectada</p>
         </div>
         <div className="p-8 bg-card rounded-xl border border-border shadow-sm">
           <h2 className="text-lg font-semibold mb-1">Entrar no sistema</h2>
